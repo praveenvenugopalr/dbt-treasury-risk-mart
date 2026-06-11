@@ -1,0 +1,43 @@
+version: 2
+
+sources:
+  - name: conformed_finance
+    description: "Conformed finance layer produced by the finance_foundation dbt project"
+    database: "finance"
+    schema: FINANCE
+    tables:
+      - name: dim_customer
+        description: "Conformed customer dimension"
+      - name: dim_account
+        description: "Conformed account dimension"
+        columns:
+          - name: account_id
+            description: "Primary key"
+          - name: customer_id
+            description: "FK to dim_customer"
+          - name: account_type
+            description: "SAV, CHQ, TD, LOAN"
+          - name: status
+            description: "ACTIVE, CLOSED, DORMANT"
+      - name: fct_transaction
+        description: "Conformed transaction fact"
+        columns:
+          - name: transaction_id
+            description: "Primary key"
+          - name: account_id
+            description: "FK to dim_account"
+          - name: transaction_date
+            description: "Date of transaction"
+          - name: debit_credit_flag
+            description: "CREDIT, DEBIT, ZERO"
+          - name: absolute_amount
+            description: "Unsigned amount"
+      - name: fct_daily_balance
+        description: "Daily balance snapshots"
+        columns:
+          - name: account_id
+            description: "FK to dim_account"
+          - name: balance_date
+            description: "Snapshot date"
+          - name: closing_balance
+            description: "End-of-day balance"

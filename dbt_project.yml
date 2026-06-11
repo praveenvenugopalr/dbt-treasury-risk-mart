@@ -1,0 +1,8 @@
+name: 'treasury_risk_mart'
+version: '1.0.0'
+config-version: 2
+profile: 'duckdb_local'
+model-paths: ["models"]
+seed-paths: ["seeds"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]

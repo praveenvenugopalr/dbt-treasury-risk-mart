@@ -1,0 +1,43 @@
+name: Generate dbt Docs
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install dbt-duckdb duckdb
+
+      - name: Seed upstream conformed tables
+        run: python3 scripts/seed_from_upstream.py
+
+      - name: Build project
+        run: |
+          dbt run --profiles-dir .
+          dbt docs generate --profiles-dir .
+
+      - name: Upload dbt docs artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbt-docs-treasury-risk-mart
+          path: |
+            target/manifest.json
+            target/catalog.json
+            target/index.html
+
+      - name: Trigger docs rebuild
+        uses: peter-evans/repository-dispatch@v3
+        with:
+          token: ${{ secrets.DOCS_DISPATCH_TOKEN }}
+          repository: ${{ github.repository_owner }}/consolidated-dbt-docs
+          event-type: docs-updated
+          client-payload: '{"project": "treasury_risk_mart", "repo": "${{ github.repository }}"}'
